@@ -1,0 +1,812 @@
+---
+title: "Getting Started with restaurabee"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with restaurabee}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(restaurabee)
+```
+
+# Introduction
+
+**restaurabee** is an R package for ranking plant species using
+plant–pollinator interaction records to inform ecological restoration.
+
+The package calculates the Interaction Importance Index (IIP), species
+specialization, the Interaction-based Restoration Priority Index (IPR),
+cumulative sets, sensitivity analyses and network descriptors.
+
+Ranking diagnostics describe cumulative IPR proportions, associations between
+components and changes after omitting each component. Additional functions
+calculate recorded bee coverage and evaluate stability under bootstrap
+resampling.
+
+The results support restoration planning. They should be considered alongside
+ecological feasibility, species origin, establishment requirements and other
+restoration criteria.
+
+# Input data
+
+The input must be a data frame in long format, with one row per recorded
+plant–pollinator interaction and at least three columns:
+
+- `plant_species`: a consistent and unambiguous plant species identifier;
+- `bee_species`: a consistent and unambiguous bee species identifier;
+- `sample_unit`: an identifier for the sampling unit in which the interaction
+  was recorded.
+
+Repeated combinations of plant species, bee species and sampling unit must
+be retained when they represent separate observations, because they contribute
+to interaction abundance.
+
+Missing or empty identifiers must be corrected before the analysis.
+Numeric identifiers and factors are converted to character identifiers
+during validation.
+
+## Sampling-unit identifiers
+
+The researcher defines the sampling unit according to the study design.
+Different interaction records from the same unit must have the same
+`sample_unit` identifier.
+
+Identifiers must distinguish units across the complete dataset. A subplot
+number alone may not be sufficient when the same number is reused among
+dates, sites, transects or plots.
+
+For example, when each subplot visit is treated as a sampling unit:
+
+```{r composite-id, eval = FALSE}
+interaction_data$sample_unit <- paste(
+  interaction_data$date,
+  interaction_data$site,
+  interaction_data$transect,
+  interaction_data$plot,
+  interaction_data$subplot,
+  sep = "_"
+)
+```
+
+Including the date distinguishes visits, but does not establish independence
+between visits to the same location. The bootstrap resampling unit should
+account for observations that need to remain together.
+
+## Taxonomic identifiers
+
+The same taxon must always have the same identifier. Different taxa must not
+share ambiguous abbreviations. Full scientific names or other unambiguous
+identifiers are recommended.
+
+Check names for spelling differences, hidden characters, whitespace and
+inconsistent punctuation before analysis. Do not remove punctuation
+automatically when it is part of a valid identifier.
+
+The main workflow reports invalid identifiers. Whitespace can be standardized
+explicitly using:
+
+```{r clean-identifiers, eval = FALSE}
+interaction_data <- restaurabee:::check_data(
+  interaction_data,
+  clean_names = TRUE
+)
+```
+
+This is an internal validation function. Check its warnings and the resulting
+identifiers before proceeding, particularly if standardization merges names.
+
+# Example data
+
+The following example represents repeated plant–pollinator interactions
+recorded across ten sampling units:
+
+```{r input-data}
+interaction_data <- data.frame(
+  plant_species = c(
+    "Plant_A", "Plant_A", "Plant_A", "Plant_A", "Plant_A",
+    "Plant_B", "Plant_B", "Plant_B",
+    "Plant_C", "Plant_C", "Plant_C", "Plant_C", "Plant_C",
+    "Plant_D", "Plant_D", "Plant_D", "Plant_D",
+    "Plant_E", "Plant_E", "Plant_E", "Plant_E",
+    "Plant_F", "Plant_F"
+  ),
+  bee_species = c(
+    "Bee_1", "Bee_1", "Bee_2", "Bee_2", "Bee_3",
+    "Bee_1", "Bee_1", "Bee_2",
+    "Bee_2", "Bee_2", "Bee_2", "Bee_3", "Bee_4",
+    "Bee_3", "Bee_4", "Bee_4", "Bee_5",
+    "Bee_1", "Bee_4", "Bee_5", "Bee_5",
+    "Bee_2", "Bee_5"
+  ),
+  sample_unit = c(
+    "S1", "S2", "S2", "S3", "S4",
+    "S1", "S5", "S5",
+    "S2", "S3", "S6", "S6", "S7",
+    "S4", "S7", "S8", "S8",
+    "S5", "S9", "S9", "S10",
+    "S6", "S10"
+  )
+)
+
+interaction_data
+```
+
+# Running the workflow
+
+The complete workflow can be run with a single function:
+
+```{r run-workflow}
+result <- restaurabee(interaction_data)
+```
+
+The output contains metadata, the interaction matrix, ecological metrics,
+prioritization, species selection, sensitivity analysis, network metrics,
+ranking diagnostics and analysis settings:
+
+```{r output-names}
+names(result)
+```
+
+`print()` provides a brief overview. `summary()` also displays the ranking
+diagnostics when available:
+
+```{r display-results, eval = FALSE}
+print(result)
+summary(result)
+```
+
+# Dataset metadata
+
+The metadata summarize the number of interaction records, plant species,
+bee species and sampling units used in the analysis:
+
+```{r metadata}
+result$metadata
+```
+
+Check these values against the input dataset before interpreting the results.
+
+# Interaction matrix
+
+The quantitative interaction matrix contains plants in rows, bees in columns,
+and the total number of recorded interactions as cell values. Counts are pooled
+across sampling units:
+
+```{r interaction-matrix}
+result$interaction_matrix
+```
+
+# Interaction Importance Index
+
+The Interaction Importance Index (IIP) is the mean of three relative components:
+interaction abundance, occurrence frequency and connectivity.
+
+The output includes:
+
+- `visits`: number of interaction records involving the plant;
+- `occurrences`: number of distinct sampling units with interaction records
+  involving the plant;
+- `partners`: number of distinct interacting bee species;
+- `abundance_relative`: visits divided by the sum of visits across plants;
+- `frequency_relative`: occurrences divided by the sum of occurrences
+  across plants;
+- `connectivity_relative`: partners divided by the sum of partner counts
+  across plants;
+- `IIP`: mean of the three relative components.
+
+```{r iip}
+result$IIP
+```
+
+Repeated observations contribute to visits. Each sampling unit and each bee
+partner are counted once per plant for occurrences and partners, respectively.
+
+Occurrence here refers to recorded interactions. It does not measure plant
+presence in units where no interaction was recorded. Interaction abundance
+does not measure plant abundance or floral availability.
+
+# Species specialization
+
+Species specialization is calculated using the d' index from **bipartite**.
+Values close to zero indicate more generalized interaction patterns, whereas
+values close to one indicate more specialized patterns.
+
+```{r d-prime}
+result$d_prime$plant_dprime
+result$d_prime$bee_dprime
+```
+
+Interpretation depends on interaction frequencies and partner availability
+represented in the observed network.
+
+Plants with few records or records restricted to few sampling units require
+particular care. A high plant specialization value alone does not establish
+its importance for specialist bees or its contribution to restoration success.
+
+# Restoration prioritization
+
+The Interaction-based Restoration Priority Index (IPR) combines standardized
+interaction abundance, occurrence frequency, connectivity and specialization.
+
+Each component is standardized by min–max scaling across the supplied plants.
+A constant component receives zero and does not differentiate plants.
+Its weight is not redistributed to the other components.
+
+By default, all four components receive equal weights. Higher standardized d'
+increases IPR when the other components are held constant.
+
+```{r prioritization}
+result$prioritization
+```
+
+The output retains all plants and their component values. The IPR is a relative
+score, not an absolute measure of restoration success.
+
+Rare or infrequently recorded plants may receive high scores when their
+specialization values are high. Examine this result in the ecological and
+sampling context of the study.
+
+## Custom weights
+
+Weights must be named, finite, non-negative and sum to one:
+
+```{r custom-weights}
+custom_weights <- c(
+  abundance = 0.20,
+  specialization = 0.40,
+  connectivity = 0.20,
+  frequency = 0.20
+)
+
+custom_result <- restaurabee(
+  interaction_data,
+  weights = custom_weights,
+  threshold = 0.70,
+  ties = "include",
+  network_indices = NULL
+)
+
+custom_result$settings
+```
+
+Weights express the relative contribution assigned to each component.
+Choose them according to the objectives of the analysis and report them
+alongside the results.
+
+Equal weights provide a reference configuration. They do not ensure
+independent or balanced contributions from ecological dimensions when
+components are correlated.
+
+# Cumulative IPR and retained plants
+
+Plants are ordered by decreasing IPR and retained until their cumulative
+contribution reaches the specified threshold.
+
+The default threshold is 0.80:
+
+```{r selected-species}
+result$selected_species
+```
+
+This set describes the distribution of scores. It is not a recommendation
+to plant only the retained species.
+
+With `ties = "first"`, the default, selection stops at the first plant that
+reaches the threshold. With `ties = "include"`, all plants with exactly the
+same IPR as the boundary plant are retained.
+
+```{r custom-selection}
+custom_result$selected_species
+```
+
+A threshold of one retains all plants with positive IPR. Plants with zero IPR
+do not contribute to the cumulative total, but remain in the prioritization
+table.
+
+The threshold refers to the proportion of total IPR, not the proportion of
+bee species represented. If total IPR is zero, this selection rule is
+undefined. In the main workflow, a selection error produces a warning and
+`selected_species = NULL`.
+
+## Complete cumulative curve
+
+`ipr_accumulation()` returns the complete cumulative curve and the number
+of plants needed to reach requested proportions.
+
+The main workflow stores this diagnostic in:
+
+```{r accumulation-curve}
+result$diagnostics$ipr_accumulation$curve
+```
+
+The curve contains all plants, including those with zero IPR, together with:
+
+- `k`: position in the decreasing IPR order;
+- `relative_IPR`: the plant's IPR divided by total IPR;
+- `cumulative_IPR`: cumulative proportion of total IPR.
+
+The default diagnostic examines 70%, 80% and 90%, together with the threshold
+supplied to `restaurabee()`:
+
+```{r accumulation-thresholds}
+result$diagnostics$ipr_accumulation$thresholds
+```
+
+The threshold table reports the requested proportion, number of plants,
+achieved proportion, boundary score, status and any explanatory message.
+The achieved proportion can exceed the requested threshold because plants
+are retained as whole rows.
+
+Use the function separately for other thresholds:
+
+```{r other-thresholds}
+accumulation <- ipr_accumulation(
+  result$prioritization,
+  thresholds = c(0.60, 0.75, 0.95),
+  ties = result$settings$ties
+)
+
+accumulation$thresholds
+```
+
+Equal scores retain their input order. When total IPR is zero, the curve
+is retained, proportions and threshold sizes are `NA`, and the status is
+`zero_total`.
+
+# Associations between IPR components
+
+`component_correlations()` calculates Spearman correlations between the four
+standardized components across plants.
+
+The main workflow stores the correlation matrix and a table of component
+pairs:
+
+```{r component-correlations}
+associations <- result$diagnostics$component_correlations
+
+associations$correlation_matrix
+associations$pairwise
+```
+
+Positive correlations indicate similar ordering of plants by the components.
+Correlated components can reinforce the same pattern in the data, even when
+their nominal weights are equal.
+
+The diagnostic also identifies constant components:
+
+```{r constant-components}
+associations$constant_components
+associations$n_plants
+```
+
+Correlations involving a constant component are undefined and returned as
+`NA`, including its diagonal entry. At least two plants and variation in
+both components are needed to calculate a correlation.
+
+This diagnostic does not remove components, change weights or apply an
+automatic correlation cutoff.
+
+It can also be run separately:
+
+```{r standalone-correlations, eval = FALSE}
+associations <- component_correlations(result$prioritization)
+```
+
+# Component omission
+
+`component_omission()` examines changes after removing each component
+in turn. The remaining weights are rescaled to sum to one.
+
+The reference scenario uses the weights supplied to `restaurabee()`:
+
+```{r omission-weights}
+omission <- result$diagnostics$component_omission
+
+omission$scenario_weights
+```
+
+A compact comparison can be displayed with:
+
+```{r omission-summary}
+omission$summary[, c(
+  "scenario",
+  "spearman_vs_reference",
+  "kendall_vs_reference",
+  "mean_absolute_rank_change",
+  "n_selected",
+  "jaccard",
+  "status"
+)]
+```
+
+The full summary also reports maximum rank changes, the number of shared
+plants, and plants added to or removed from the cumulative set:
+
+```{r omission-full-summary}
+omission$summary
+```
+
+Spearman and Kendall correlations compare rankings with the reference.
+Rank changes describe shifts in position. Jaccard similarity compares the
+retained sets as the number of shared plants divided by the number in
+their union.
+
+Omission combines removal of one contribution with redistribution of the
+remaining weights. It does not isolate the removed component while holding
+all other weights fixed.
+
+High rank correlations do not guarantee identical sets at a cumulative
+threshold. Conversely, the same retained set can occur despite changes
+in ranking.
+
+If removing a component leaves no positive weight, the scenario is reported
+as `no_remaining_weight`. A zero total score is reported as `zero_total`.
+Inspect status and message columns before interpreting undefined results.
+
+For a separate analysis, supply the intended settings explicitly:
+
+```{r standalone-omission, eval = FALSE}
+omission <- component_omission(
+  result$prioritization,
+  weights = result$settings$weights,
+  threshold = result$settings$threshold,
+  ties = result$settings$ties,
+  tie_break = "input"
+)
+```
+
+The main workflow uses input order to resolve equal scores when a boundary
+tie must be broken.
+
+# Sensitivity to alternative weights
+
+Sensitivity analysis compares rankings under the supplied baseline weights
+and four alternatives that emphasize one component at a time:
+
+```{r scenario-weights}
+result$sensitivity$scenario_weights
+```
+
+Each alternative increases the focal weight by 0.15, up to a maximum of one,
+and reduces the other weights proportionally. When baseline weights are equal,
+the alternatives assign 0.40 to one component and 0.20 to the others.
+
+For custom weights, inspect the scenarios actually used:
+
+```{r custom-scenarios}
+custom_result$sensitivity$scenario_weights
+```
+
+Rankings are compared using Spearman correlations:
+
+```{r sensitivity}
+result$sensitivity$correlation_matrix
+```
+
+High correlations indicate similar rankings under the tested weights.
+They do not guarantee identical selections at a cumulative threshold.
+
+A scenario with constant ranks has undefined correlations, returned as `NA`
+with a warning. This analysis evaluates changes in weights, rather than
+sampling uncertainty.
+
+Component omission and alternative weighting scenarios answer related but
+different questions: the former removes a component, whereas the latter
+increases its contribution.
+
+# Skipping ranking diagnostics
+
+Cumulative IPR, component correlations and component omission are calculated
+by default. They can be skipped:
+
+```{r skip-diagnostics}
+result_without_diagnostics <- restaurabee(
+  interaction_data,
+  diagnostics = FALSE
+)
+
+is.null(result_without_diagnostics$diagnostics)
+```
+
+Disabling these diagnostics does not change IIP, d', IPR, the cumulative set,
+sensitivity analysis or network metrics.
+
+The individual diagnostic functions remain available for separate use.
+Bee coverage and bootstrap analyses are always called separately.
+
+# Network-level metrics
+
+The default network descriptors are connectance, H2, weighted NODF,
+linkage density and web asymmetry:
+
+```{r network-metrics}
+result$network_metrics
+```
+
+Request a different subset using `network_indices`:
+
+```{r custom-network-metrics}
+network_result <- restaurabee(
+  interaction_data,
+  network_indices = c("connectance", "H2")
+)
+
+network_result$network_metrics
+```
+
+Use `network_indices = NULL` to skip this step. Additional indices supported
+by `bipartite::networklevel()` can also be requested:
+
+```{r broader-network-metrics, eval = FALSE}
+broader_result <- restaurabee(
+  interaction_data,
+  network_indices = "ALLBUTDD",
+  seed = 123
+)
+```
+
+Some additional indices use random calculations. Supplying a seed allows
+reproduction in the same software environment and restores the previous
+random-number state afterwards.
+
+Requested descriptors are stored in `network_metrics`, including those
+not displayed by `print()` or `summary()`. Changing network indices does
+not change plant prioritization.
+
+Some descriptors may be undefined or unstable for small, sparse or
+disconnected networks. Examine warnings and values in relation to network
+size, sampling effort and data structure.
+
+# Bee coverage of a plant set
+
+`pollinator_coverage()` calculates the proportion of recorded bee species
+that interact with at least one plant in the supplied set:
+
+```{r bee-coverage}
+if (!is.null(result$selected_species)) {
+  coverage <- pollinator_coverage(
+    plant_species = result$selected_species$plant_species,
+    interaction_matrix = result$interaction_matrix
+  )
+
+  coverage
+}
+```
+
+The output reports:
+
+- `coverage`: proportion of recorded bee species represented;
+- `n_plants`: number of distinct plants in the supplied set;
+- `n_bees_total`: number of bee species recorded in the matrix;
+- `n_bees_covered`: number represented by the supplied plants;
+- `covered`: identifiers of represented bees;
+- `not_covered`: identifiers of the remaining recorded bees.
+
+A bee is counted once regardless of its number of interactions or plant
+partners in the set. Columns containing only zeros are excluded from the total.
+An empty plant selection has zero coverage.
+
+An IPR threshold of 80% does not imply 80% bee coverage. These quantities
+describe different aspects of the plant set.
+
+Coverage is restricted to recorded partners. It does not estimate sampling
+completeness, pollination effectiveness or the persistence of bee populations
+after restoration.
+
+# Bootstrap selection stability
+
+`bootstrap_priority()` evaluates how prioritization changes when sampling
+units are resampled with replacement. It runs separately from `restaurabee()`.
+
+Each replicate draws the same number of resampling units as the original
+dataset. All records from a drawn unit remain together. Repeated draws receive
+new sampling-unit identifiers so that occurrence counts distinguish the copies.
+
+Each replicate recalculates IIP, d', IPR and plant selection.
+
+## Running the bootstrap
+
+The default is 1,000 replicates. This small example uses 50 to keep the
+vignette quick to build:
+
+```{r bootstrap}
+bootstrap_result <- bootstrap_priority(
+  interaction_data,
+  n_boot = 50,
+  weights = result$settings$weights,
+  threshold = result$settings$threshold,
+  ties = result$settings$ties,
+  seed = 123
+)
+```
+
+For an analysis, increase the number of replicates and check whether the
+summaries are sufficiently stable for the intended interpretation.
+
+## Choosing the resampling unit
+
+By default, `resample_unit = "sample_unit"`. This is appropriate when those
+units can be treated as independent for the analysis.
+
+If the same location is visited repeatedly, observations from that location
+can be kept together using a separate grouping column. For example:
+
+```{r grouped-bootstrap, eval = FALSE}
+# site_unit identifies the same physical subplot across visits.
+interaction_data$site_unit <- paste(
+  interaction_data$site,
+  interaction_data$plot,
+  interaction_data$subplot,
+  sep = "_"
+)
+
+grouped_bootstrap <- bootstrap_priority(
+  interaction_data,
+  resample_unit = "site_unit",
+  n_boot = 1000,
+  seed = 123
+)
+```
+
+Each `sample_unit` must belong to only one resampling group. When visits are
+treated as sampling units, their identifiers should distinguish visits,
+while `site_unit` identifies the physical location.
+
+Grouping preserves observations from the same location. It does not
+automatically account for every source of spatial or temporal dependence.
+The grouping should follow the study design.
+
+## Inspecting the diagnostics
+
+Always inspect the diagnostics before interpreting the summaries:
+
+```{r bootstrap-diagnostics}
+bootstrap_result$diagnostics
+```
+
+The counts distinguish:
+
+- `n_requested`: number of requested replicates;
+- `n_successful`: replicates with defined selection;
+- `n_failed`: replicates excluded from selection summaries;
+- `n_metrics_available`: replicates with completed metric calculations;
+- `n_calculation_failed`: replicates with calculation errors;
+- `n_selection_undefined`: replicates with total IPR zero.
+
+The `failures` table identifies excluded replicates and explains the reason.
+
+When total IPR is zero, proportional contributions cannot be calculated.
+Scores and ranks remain in `replicates`, but selection is recorded as `NA`.
+These replicates are excluded from the plant summaries and set-size statistics.
+
+If no replicate allows selection, plant summary frequencies and intervals
+are `NA`. If all metric calculations fail, the function stops.
+
+## Reading the plant summaries
+
+```{r bootstrap-summary}
+bootstrap_result$summary
+```
+
+For each plant:
+
+- `n_present` counts its presence in replicates with defined selection;
+- `presence_frequency` divides this count by the number of replicates
+  with defined selection;
+- `n_selected` counts how often it was selected;
+- `selection_frequency` divides this count by the number of replicates
+  with defined selection;
+- `selection_given_presence` divides the selection count by `n_present`;
+- `IPR_mean`, `IPR_lower` and `IPR_upper` summarize IPR values;
+- `rank_median`, `rank_lower` and `rank_upper` summarize rank positions.
+
+A plant absent from a replicate with defined selection counts as not selected.
+It receives no artificial IPR or rank value for that replicate.
+
+IPR and rank summaries use only replicates with defined selection in which
+the plant was present. Equal scores receive average ranks.
+
+The default intervals span the 2.5th and 97.5th percentiles of those values.
+They describe the bootstrap distributions and are not calibrated confidence
+intervals for true priorities. Rank interval limits can be fractional because
+quantiles are interpolated.
+
+High selection frequency indicates that a plant was often selected under
+the specified resampling procedure and settings. It is not a probability of
+restoration success.
+
+## Number of retained plants
+
+The number of plants needed to reach the threshold can change among
+replicates. The `set_size` output summarizes this variation without
+performing additional resampling:
+
+```{r bootstrap-set-size}
+bootstrap_result$set_size$summary
+bootstrap_result$set_size$frequencies
+```
+
+The summary reports:
+
+- `n_requested`: number of requested replicates;
+- `n_defined`: replicates with a defined cumulative set;
+- `n_excluded`: replicates excluded from the size statistics;
+- `k_mean` and `k_sd`: mean and standard deviation of set size;
+- `k_median`: median set size;
+- `k_min` and `k_max`: smallest and largest set sizes;
+- `k_lower` and `k_upper`: percentile limits determined by `conf`.
+
+The frequency table reports each observed set size, its count and its
+frequency among replicates with defined selection.
+
+Calculation failures and undefined selections are excluded from these
+statistics. They are counted in `n_excluded` and documented in the bootstrap
+diagnostics. If no set size is defined, the size statistics are `NA`.
+The standard deviation is also `NA` when fewer than two sizes are available.
+
+Percentile limits describe the resampled distribution of set size. They
+are not a recommended minimum or maximum number of plants for restoration.
+
+## Bootstrap limitations
+
+Results depend on the choice of resampling unit and on the units represented
+in the input.
+
+If sampled units without interactions were not recorded, the bootstrap is
+restricted to units present in the interaction table. It cannot recover
+missing units or correct differences in observation effort.
+
+Excluding replicates can affect the summaries. Frequent calculation errors
+or undefined selections should be investigated and reported.
+
+# Interpretation and limitations
+
+The results describe the interaction dataset supplied by the user. They depend
+on:
+
+- sampling effort;
+- taxonomic resolution;
+- spatial and temporal coverage;
+- consistency of sampling-unit identifiers;
+- accuracy of taxonomic names;
+- representation of rare interactions.
+
+The functions answer different questions:
+
+- IPR ranks plants using the chosen components and weights.
+- Cumulative IPR describes how scores are distributed among plants.
+- Component correlations describe associations between components.
+- Component omission examines changes after removing and redistributing weights.
+- Sensitivity analysis compares rankings under alternative weights.
+- Coverage describes the recorded bee partners represented by a plant set.
+- Bootstrap analysis describes variation under resampling of the chosen units,
+  including variation in the number of retained plants.
+
+Correlated components can reinforce a shared pattern in the data. Changing
+weights or omitting components helps examine this dependence, but does not
+establish which weighting scheme is ecologically best.
+
+A stable ranking does not demonstrate restoration effectiveness. Likewise,
+complete recorded bee coverage does not establish that a plant set supplies
+all resources required by those bees.
+
+The package supports restoration decisions. It does not replace ecological
+knowledge, field validation, assessments of restoration feasibility or
+additional criteria not represented in the interaction network.
+
+# References
+
+Blüthgen, N., Menzel, F., & Blüthgen, N. (2006). Measuring specialization in
+species interaction networks. *BMC Ecology*, 6, 9.
+
+Dormann, C. F., Gruber, B., & Fründ, J. (2008). Introducing the bipartite
+package: analysing ecological networks. *R News*, 8(2), 8–11.

@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting Started with restaurabee</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting Started with restaurabee</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(restaurabee)</span></code></pre></div>
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p><strong>restaurabee</strong> is an R package for ranking plant
+species using plant–pollinator interaction records to inform ecological
+restoration.</p>
+<p>The package calculates the Interaction Importance Index (IIP),
+species specialization, the Interaction-based Restoration Priority Index
+(IPR), cumulative sets, sensitivity analyses and network
+descriptors.</p>
+<p>Ranking diagnostics describe cumulative IPR proportions, associations
+between components and changes after omitting each component. Additional
+functions calculate recorded bee coverage and evaluate stability under
+bootstrap resampling.</p>
+<p>The results support restoration planning. They should be considered
+alongside ecological feasibility, species origin, establishment
+requirements and other restoration criteria.</p>
+</div>
+<div id="input-data" class="section level1">
+<h1>Input data</h1>
+<p>The input must be a data frame in long format, with one row per
+recorded plant–pollinator interaction and at least three columns:</p>
+<ul>
+<li><code>plant_species</code>: a consistent and unambiguous plant
+species identifier;</li>
+<li><code>bee_species</code>: a consistent and unambiguous bee species
+identifier;</li>
+<li><code>sample_unit</code>: an identifier for the sampling unit in
+which the interaction was recorded.</li>
+</ul>
+<p>Repeated combinations of plant species, bee species and sampling unit
+must be retained when they represent separate observations, because they
+contribute to interaction abundance.</p>
+<p>Missing or empty identifiers must be corrected before the analysis.
+Numeric identifiers and factors are converted to character identifiers
+during validation.</p>
+<div id="sampling-unit-identifiers" class="section level2">
+<h2>Sampling-unit identifiers</h2>
+<p>The researcher defines the sampling unit according to the study
+design. Different interaction records from the same unit must have the
+same <code>sample_unit</code> identifier.</p>
+<p>Identifiers must distinguish units across the complete dataset. A
+subplot number alone may not be sufficient when the same number is
+reused among dates, sites, transects or plots.</p>
+<p>For example, when each subplot visit is treated as a sampling
+unit:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>interaction_data<span class="sc">$</span>sample_unit <span class="ot">&lt;-</span> <span class="fu">paste</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  interaction_data<span class="sc">$</span>date,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  interaction_data<span class="sc">$</span>site,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  interaction_data<span class="sc">$</span>transect,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  interaction_data<span class="sc">$</span>plot,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  interaction_data<span class="sc">$</span>subplot,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">&quot;_&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>)</span></code></pre></div>
+<p>Including the date distinguishes visits, but does not establish
+independence between visits to the same location. The bootstrap
+resampling unit should account for observations that need to remain
+together.</p>
+</div>
+<div id="taxonomic-identifiers" class="section level2">
+<h2>Taxonomic identifiers</h2>
+<p>The same taxon must always have the same identifier. Different taxa
+must not share ambiguous abbreviations. Full scientific names or other
+unambiguous identifiers are recommended.</p>
+<p>Check names for spelling differences, hidden characters, whitespace
+and inconsistent punctuation before analysis. Do not remove punctuation
+automatically when it is part of a valid identifier.</p>
+<p>The main workflow reports invalid identifiers. Whitespace can be
+standardized explicitly using:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>interaction_data <span class="ot">&lt;-</span> restaurabee<span class="sc">:::</span><span class="fu">check_data</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">clean_names =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>This is an internal validation function. Check its warnings and the
+resulting identifiers before proceeding, particularly if standardization
+merges names.</p>
+</div>
+</div>
+<div id="example-data" class="section level1">
+<h1>Example data</h1>
+<p>The following example represents repeated plant–pollinator
+interactions recorded across ten sampling units:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>interaction_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">plant_species =</span> <span class="fu">c</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="st">&quot;Plant_A&quot;</span>, <span class="st">&quot;Plant_A&quot;</span>, <span class="st">&quot;Plant_A&quot;</span>, <span class="st">&quot;Plant_A&quot;</span>, <span class="st">&quot;Plant_A&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="st">&quot;Plant_B&quot;</span>, <span class="st">&quot;Plant_B&quot;</span>, <span class="st">&quot;Plant_B&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="st">&quot;Plant_C&quot;</span>, <span class="st">&quot;Plant_C&quot;</span>, <span class="st">&quot;Plant_C&quot;</span>, <span class="st">&quot;Plant_C&quot;</span>, <span class="st">&quot;Plant_C&quot;</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="st">&quot;Plant_D&quot;</span>, <span class="st">&quot;Plant_D&quot;</span>, <span class="st">&quot;Plant_D&quot;</span>, <span class="st">&quot;Plant_D&quot;</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="st">&quot;Plant_E&quot;</span>, <span class="st">&quot;Plant_E&quot;</span>, <span class="st">&quot;Plant_E&quot;</span>, <span class="st">&quot;Plant_E&quot;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="st">&quot;Plant_F&quot;</span>, <span class="st">&quot;Plant_F&quot;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  ),</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="at">bee_species =</span> <span class="fu">c</span>(</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="st">&quot;Bee_1&quot;</span>, <span class="st">&quot;Bee_1&quot;</span>, <span class="st">&quot;Bee_2&quot;</span>, <span class="st">&quot;Bee_2&quot;</span>, <span class="st">&quot;Bee_3&quot;</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="st">&quot;Bee_1&quot;</span>, <span class="st">&quot;Bee_1&quot;</span>, <span class="st">&quot;Bee_2&quot;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="st">&quot;Bee_2&quot;</span>, <span class="st">&quot;Bee_2&quot;</span>, <span class="st">&quot;Bee_2&quot;</span>, <span class="st">&quot;Bee_3&quot;</span>, <span class="st">&quot;Bee_4&quot;</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    <span class="st">&quot;Bee_3&quot;</span>, <span class="st">&quot;Bee_4&quot;</span>, <span class="st">&quot;Bee_4&quot;</span>, <span class="st">&quot;Bee_5&quot;</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>    <span class="st">&quot;Bee_1&quot;</span>, <span class="st">&quot;Bee_4&quot;</span>, <span class="st">&quot;Bee_5&quot;</span>, <span class="st">&quot;Bee_5&quot;</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>    <span class="st">&quot;Bee_2&quot;</span>, <span class="st">&quot;Bee_5&quot;</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  ),</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>  <span class="at">sample_unit =</span> <span class="fu">c</span>(</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>    <span class="st">&quot;S1&quot;</span>, <span class="st">&quot;S2&quot;</span>, <span class="st">&quot;S2&quot;</span>, <span class="st">&quot;S3&quot;</span>, <span class="st">&quot;S4&quot;</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>    <span class="st">&quot;S1&quot;</span>, <span class="st">&quot;S5&quot;</span>, <span class="st">&quot;S5&quot;</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>    <span class="st">&quot;S2&quot;</span>, <span class="st">&quot;S3&quot;</span>, <span class="st">&quot;S6&quot;</span>, <span class="st">&quot;S6&quot;</span>, <span class="st">&quot;S7&quot;</span>,</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>    <span class="st">&quot;S4&quot;</span>, <span class="st">&quot;S7&quot;</span>, <span class="st">&quot;S8&quot;</span>, <span class="st">&quot;S8&quot;</span>,</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>    <span class="st">&quot;S5&quot;</span>, <span class="st">&quot;S9&quot;</span>, <span class="st">&quot;S9&quot;</span>, <span class="st">&quot;S10&quot;</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>    <span class="st">&quot;S6&quot;</span>, <span class="st">&quot;S10&quot;</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>  )</span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>)</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>interaction_data</span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt;    plant_species bee_species sample_unit</span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt; 1        Plant_A       Bee_1          S1</span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt; 2        Plant_A       Bee_1          S2</span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt; 3        Plant_A       Bee_2          S2</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt; 4        Plant_A       Bee_2          S3</span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt; 5        Plant_A       Bee_3          S4</span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt; 6        Plant_B       Bee_1          S1</span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt; 7        Plant_B       Bee_1          S5</span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt; 8        Plant_B       Bee_2          S5</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt; 9        Plant_C       Bee_2          S2</span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt; 10       Plant_C       Bee_2          S3</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt; 11       Plant_C       Bee_2          S6</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co">#&gt; 12       Plant_C       Bee_3          S6</span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co">#&gt; 13       Plant_C       Bee_4          S7</span></span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a><span class="co">#&gt; 14       Plant_D       Bee_3          S4</span></span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a><span class="co">#&gt; 15       Plant_D       Bee_4          S7</span></span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a><span class="co">#&gt; 16       Plant_D       Bee_4          S8</span></span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a><span class="co">#&gt; 17       Plant_D       Bee_5          S8</span></span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a><span class="co">#&gt; 18       Plant_E       Bee_1          S5</span></span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a><span class="co">#&gt; 19       Plant_E       Bee_4          S9</span></span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a><span class="co">#&gt; 20       Plant_E       Bee_5          S9</span></span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a><span class="co">#&gt; 21       Plant_E       Bee_5         S10</span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a><span class="co">#&gt; 22       Plant_F       Bee_2          S6</span></span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a><span class="co">#&gt; 23       Plant_F       Bee_5         S10</span></span></code></pre></div>
+</div>
+<div id="running-the-workflow" class="section level1">
+<h1>Running the workflow</h1>
+<p>The complete workflow can be run with a single function:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">restaurabee</span>(interaction_data)</span></code></pre></div>
+<p>The output contains metadata, the interaction matrix, ecological
+metrics, prioritization, species selection, sensitivity analysis,
+network metrics, ranking diagnostics and analysis settings:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">names</span>(result)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;metadata&quot;           &quot;interaction_matrix&quot; &quot;IIP&quot;               </span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;  [4] &quot;d_prime&quot;            &quot;plant_metrics&quot;      &quot;prioritization&quot;    </span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;selected_species&quot;   &quot;sensitivity&quot;        &quot;network_metrics&quot;   </span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; [10] &quot;diagnostics&quot;        &quot;settings&quot;</span></span></code></pre></div>
+<p><code>print()</code> provides a brief overview.
+<code>summary()</code> also displays the ranking diagnostics when
+available:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">print</span>(result)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">summary</span>(result)</span></code></pre></div>
+</div>
+<div id="dataset-metadata" class="section level1">
+<h1>Dataset metadata</h1>
+<p>The metadata summarize the number of interaction records, plant
+species, bee species and sampling units used in the analysis:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>result<span class="sc">$</span>metadata</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; $observations</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; [1] 23</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; $plant_species</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; $bee_species</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; [1] 5</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; $sampling_units</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; [1] 10</span></span></code></pre></div>
+<p>Check these values against the input dataset before interpreting the
+results.</p>
+</div>
+<div id="interaction-matrix" class="section level1">
+<h1>Interaction matrix</h1>
+<p>The quantitative interaction matrix contains plants in rows, bees in
+columns, and the total number of recorded interactions as cell values.
+Counts are pooled across sampling units:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>result<span class="sc">$</span>interaction_matrix</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt;         Bee_1 Bee_2 Bee_3 Bee_4 Bee_5</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; Plant_A     2     2     1     0     0</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; Plant_B     2     1     0     0     0</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; Plant_C     0     3     1     1     0</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; Plant_D     0     0     1     2     1</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; Plant_E     1     0     0     1     2</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; Plant_F     0     1     0     0     1</span></span></code></pre></div>
+</div>
+<div id="interaction-importance-index" class="section level1">
+<h1>Interaction Importance Index</h1>
+<p>The Interaction Importance Index (IIP) is the mean of three relative
+components: interaction abundance, occurrence frequency and
+connectivity.</p>
+<p>The output includes:</p>
+<ul>
+<li><code>visits</code>: number of interaction records involving the
+plant;</li>
+<li><code>occurrences</code>: number of distinct sampling units with
+interaction records involving the plant;</li>
+<li><code>partners</code>: number of distinct interacting bee
+species;</li>
+<li><code>abundance_relative</code>: visits divided by the sum of visits
+across plants;</li>
+<li><code>frequency_relative</code>: occurrences divided by the sum of
+occurrences across plants;</li>
+<li><code>connectivity_relative</code>: partners divided by the sum of
+partner counts across plants;</li>
+<li><code>IIP</code>: mean of the three relative components.</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>result<span class="sc">$</span>IIP</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt;   plant_species visits occurrences partners abundance_relative</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_A      5           4        3         0.21739130</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_C      5           4        3         0.21739130</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_D      4           3        3         0.17391304</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 4       Plant_E      4           3        3         0.17391304</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 5       Plant_B      3           2        2         0.13043478</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 6       Plant_F      2           2        2         0.08695652</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt;   frequency_relative connectivity_relative       IIP</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; 1          0.2222222                0.1875 0.2090378</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 2          0.2222222                0.1875 0.2090378</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 3          0.1666667                0.1875 0.1760266</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 4          0.1666667                0.1875 0.1760266</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; 5          0.1111111                0.1250 0.1221820</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#&gt; 6          0.1111111                0.1250 0.1076892</span></span></code></pre></div>
+<p>Repeated observations contribute to visits. Each sampling unit and
+each bee partner are counted once per plant for occurrences and
+partners, respectively.</p>
+<p>Occurrence here refers to recorded interactions. It does not measure
+plant presence in units where no interaction was recorded. Interaction
+abundance does not measure plant abundance or floral availability.</p>
+</div>
+<div id="species-specialization" class="section level1">
+<h1>Species specialization</h1>
+<p>Species specialization is calculated using the d’ index from
+<strong>bipartite</strong>. Values close to zero indicate more
+generalized interaction patterns, whereas values close to one indicate
+more specialized patterns.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>result<span class="sc">$</span>d_prime<span class="sc">$</span>plant_dprime</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt;   plant_species    d_prime</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_A 0.26793459</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_B 0.23537737</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_C 0.32313108</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 4       Plant_D 0.38823646</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 5       Plant_E 0.30751100</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; 6       Plant_F 0.06276279</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>result<span class="sc">$</span>d_prime<span class="sc">$</span>bee_dprime</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt;   bee_species   d_prime</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; 1       Bee_1 0.4316273</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; 2       Bee_2 0.3559104</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; 3       Bee_3 0.0000000</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt; 4       Bee_4 0.2686218</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#&gt; 5       Bee_5 0.4215545</span></span></code></pre></div>
+<p>Interpretation depends on interaction frequencies and partner
+availability represented in the observed network.</p>
+<p>Plants with few records or records restricted to few sampling units
+require particular care. A high plant specialization value alone does
+not establish its importance for specialist bees or its contribution to
+restoration success.</p>
+</div>
+<div id="restoration-prioritization" class="section level1">
+<h1>Restoration prioritization</h1>
+<p>The Interaction-based Restoration Priority Index (IPR) combines
+standardized interaction abundance, occurrence frequency, connectivity
+and specialization.</p>
+<p>Each component is standardized by min–max scaling across the supplied
+plants. A constant component receives zero and does not differentiate
+plants. Its weight is not redistributed to the other components.</p>
+<p>By default, all four components receive equal weights. Higher
+standardized d’ increases IPR when the other components are held
+constant.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>result<span class="sc">$</span>prioritization</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt;   plant_species visits occurrences partners abundance_relative</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_C      5           4        3         0.21739130</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_A      5           4        3         0.21739130</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_D      4           3        3         0.17391304</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 4       Plant_E      4           3        3         0.17391304</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 5       Plant_B      3           2        2         0.13043478</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 6       Plant_F      2           2        2         0.08695652</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;   frequency_relative connectivity_relative       IIP    d_prime abundance_pad</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 1          0.2222222                0.1875 0.2090378 0.32313108     1.0000000</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 2          0.2222222                0.1875 0.2090378 0.26793459     1.0000000</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; 3          0.1666667                0.1875 0.1760266 0.38823646     0.6666667</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt; 4          0.1666667                0.1875 0.1760266 0.30751100     0.6666667</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; 5          0.1111111                0.1250 0.1221820 0.23537737     0.3333333</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt; 6          0.1111111                0.1250 0.1076892 0.06276279     0.0000000</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt;   d_prime_pad connectivity_pad frequency_pad       IPR</span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; 1   0.7999673                1           1.0 0.9499918</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a><span class="co">#&gt; 2   0.6303791                1           1.0 0.9075948</span></span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co">#&gt; 3   1.0000000                1           0.5 0.7916667</span></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co">#&gt; 4   0.7519754                1           0.5 0.7296605</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="co">#&gt; 5   0.5303488                0           0.0 0.2159205</span></span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; 6   0.0000000                0           0.0 0.0000000</span></span></code></pre></div>
+<p>The output retains all plants and their component values. The IPR is
+a relative score, not an absolute measure of restoration success.</p>
+<p>Rare or infrequently recorded plants may receive high scores when
+their specialization values are high. Examine this result in the
+ecological and sampling context of the study.</p>
+<div id="custom-weights" class="section level2">
+<h2>Custom weights</h2>
+<p>Weights must be named, finite, non-negative and sum to one:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>custom_weights <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">abundance =</span> <span class="fl">0.20</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">specialization =</span> <span class="fl">0.40</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">connectivity =</span> <span class="fl">0.20</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">frequency =</span> <span class="fl">0.20</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>custom_result <span class="ot">&lt;-</span> <span class="fu">restaurabee</span>(</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  <span class="at">weights =</span> custom_weights,</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="at">threshold =</span> <span class="fl">0.70</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  <span class="at">ties =</span> <span class="st">&quot;include&quot;</span>,</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>  <span class="at">network_indices =</span> <span class="cn">NULL</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>)</span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>custom_result<span class="sc">$</span>settings</span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; $weights</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt;      abundance specialization   connectivity      frequency </span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt;            0.2            0.4            0.2            0.2 </span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="co">#&gt; $threshold</span></span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a><span class="co">#&gt; [1] 0.7</span></span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt; $ties</span></span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt; [1] &quot;include&quot;</span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="co">#&gt; $network_indices</span></span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt; NULL</span></span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a><span class="co">#&gt; $seed</span></span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a><span class="co">#&gt; NULL</span></span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a><span class="co">#&gt; $diagnostics</span></span>
+<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>Weights express the relative contribution assigned to each component.
+Choose them according to the objectives of the analysis and report them
+alongside the results.</p>
+<p>Equal weights provide a reference configuration. They do not ensure
+independent or balanced contributions from ecological dimensions when
+components are correlated.</p>
+</div>
+</div>
+<div id="cumulative-ipr-and-retained-plants" class="section level1">
+<h1>Cumulative IPR and retained plants</h1>
+<p>Plants are ordered by decreasing IPR and retained until their
+cumulative contribution reaches the specified threshold.</p>
+<p>The default threshold is 0.80:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>result<span class="sc">$</span>selected_species</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt;   plant_species visits occurrences partners abundance_relative</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_C      5           4        3          0.2173913</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_A      5           4        3          0.2173913</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_D      4           3        3          0.1739130</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 4       Plant_E      4           3        3          0.1739130</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;   frequency_relative connectivity_relative       IIP   d_prime abundance_pad</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; 1          0.2222222                0.1875 0.2090378 0.3231311     1.0000000</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; 2          0.2222222                0.1875 0.2090378 0.2679346     1.0000000</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; 3          0.1666667                0.1875 0.1760266 0.3882365     0.6666667</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; 4          0.1666667                0.1875 0.1760266 0.3075110     0.6666667</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt;   d_prime_pad connectivity_pad frequency_pad       IPR relative_IPR</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; 1   0.7999673                1           1.0 0.9499918    0.2642658</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; 2   0.6303791                1           1.0 0.9075948    0.2524719</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; 3   1.0000000                1           0.5 0.7916667    0.2202234</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; 4   0.7519754                1           0.5 0.7296605    0.2029747</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt;   cumulative_IPR</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt; 1      0.2642658</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt; 2      0.5167377</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt; 3      0.7369612</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt; 4      0.9399359</span></span></code></pre></div>
+<p>This set describes the distribution of scores. It is not a
+recommendation to plant only the retained species.</p>
+<p>With <code>ties = &quot;first&quot;</code>, the default, selection stops at the
+first plant that reaches the threshold. With
+<code>ties = &quot;include&quot;</code>, all plants with exactly the same IPR as
+the boundary plant are retained.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>custom_result<span class="sc">$</span>selected_species</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt;   plant_species visits occurrences partners abundance_relative</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_C      5           4        3          0.2173913</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_A      5           4        3          0.2173913</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_D      4           3        3          0.1739130</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   frequency_relative connectivity_relative       IIP   d_prime abundance_pad</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 1          0.2222222                0.1875 0.2090378 0.3231311     1.0000000</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 2          0.2222222                0.1875 0.2090378 0.2679346     1.0000000</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 3          0.1666667                0.1875 0.1760266 0.3882365     0.6666667</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt;   d_prime_pad connectivity_pad frequency_pad       IPR relative_IPR</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 1   0.7999673                1           1.0 0.9199869    0.2542523</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 2   0.6303791                1           1.0 0.8521516    0.2355050</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; 3   1.0000000                1           0.5 0.8333333    0.2303043</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt;   cumulative_IPR</span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; 1      0.2542523</span></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="co">#&gt; 2      0.4897573</span></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt; 3      0.7200616</span></span></code></pre></div>
+<p>A threshold of one retains all plants with positive IPR. Plants with
+zero IPR do not contribute to the cumulative total, but remain in the
+prioritization table.</p>
+<p>The threshold refers to the proportion of total IPR, not the
+proportion of bee species represented. If total IPR is zero, this
+selection rule is undefined. In the main workflow, a selection error
+produces a warning and <code>selected_species = NULL</code>.</p>
+<div id="complete-cumulative-curve" class="section level2">
+<h2>Complete cumulative curve</h2>
+<p><code>ipr_accumulation()</code> returns the complete cumulative curve
+and the number of plants needed to reach requested proportions.</p>
+<p>The main workflow stores this diagnostic in:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>result<span class="sc">$</span>diagnostics<span class="sc">$</span>ipr_accumulation<span class="sc">$</span>curve</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt;   plant_species visits occurrences partners abundance_relative</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_C      5           4        3         0.21739130</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_A      5           4        3         0.21739130</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_D      4           3        3         0.17391304</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; 4       Plant_E      4           3        3         0.17391304</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; 5       Plant_B      3           2        2         0.13043478</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 6       Plant_F      2           2        2         0.08695652</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt;   frequency_relative connectivity_relative       IIP    d_prime abundance_pad</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 1          0.2222222                0.1875 0.2090378 0.32313108     1.0000000</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; 2          0.2222222                0.1875 0.2090378 0.26793459     1.0000000</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; 3          0.1666667                0.1875 0.1760266 0.38823646     0.6666667</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt; 4          0.1666667                0.1875 0.1760266 0.30751100     0.6666667</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt; 5          0.1111111                0.1250 0.1221820 0.23537737     0.3333333</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; 6          0.1111111                0.1250 0.1076892 0.06276279     0.0000000</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt;   d_prime_pad connectivity_pad frequency_pad       IPR k relative_IPR</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; 1   0.7999673                1           1.0 0.9499918 1   0.26426581</span></span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="co">#&gt; 2   0.6303791                1           1.0 0.9075948 2   0.25247193</span></span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a><span class="co">#&gt; 3   1.0000000                1           0.5 0.7916667 3   0.22022341</span></span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a><span class="co">#&gt; 4   0.7519754                1           0.5 0.7296605 4   0.20297473</span></span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a><span class="co">#&gt; 5   0.5303488                0           0.0 0.2159205 5   0.06006412</span></span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a><span class="co">#&gt; 6   0.0000000                0           0.0 0.0000000 6   0.00000000</span></span>
+<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a><span class="co">#&gt;   cumulative_IPR</span></span>
+<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a><span class="co">#&gt; 1      0.2642658</span></span>
+<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a><span class="co">#&gt; 2      0.5167377</span></span>
+<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a><span class="co">#&gt; 3      0.7369612</span></span>
+<span id="cb16-27"><a href="#cb16-27" tabindex="-1"></a><span class="co">#&gt; 4      0.9399359</span></span>
+<span id="cb16-28"><a href="#cb16-28" tabindex="-1"></a><span class="co">#&gt; 5      1.0000000</span></span>
+<span id="cb16-29"><a href="#cb16-29" tabindex="-1"></a><span class="co">#&gt; 6      1.0000000</span></span></code></pre></div>
+<p>The curve contains all plants, including those with zero IPR,
+together with:</p>
+<ul>
+<li><code>k</code>: position in the decreasing IPR order;</li>
+<li><code>relative_IPR</code>: the plant’s IPR divided by total
+IPR;</li>
+<li><code>cumulative_IPR</code>: cumulative proportion of total
+IPR.</li>
+</ul>
+<p>The default diagnostic examines 70%, 80% and 90%, together with the
+threshold supplied to <code>restaurabee()</code>:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>result<span class="sc">$</span>diagnostics<span class="sc">$</span>ipr_accumulation<span class="sc">$</span>thresholds</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt;   threshold k achieved_cumulative_IPR boundary_IPR  status message</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; 1       0.7 3               0.7369612    0.7916667 defined        </span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; 2       0.8 4               0.9399359    0.7296605 defined        </span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; 3       0.9 4               0.9399359    0.7296605 defined</span></span></code></pre></div>
+<p>The threshold table reports the requested proportion, number of
+plants, achieved proportion, boundary score, status and any explanatory
+message. The achieved proportion can exceed the requested threshold
+because plants are retained as whole rows.</p>
+<p>Use the function separately for other thresholds:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>accumulation <span class="ot">&lt;-</span> <span class="fu">ipr_accumulation</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  result<span class="sc">$</span>prioritization,</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">thresholds =</span> <span class="fu">c</span>(<span class="fl">0.60</span>, <span class="fl">0.75</span>, <span class="fl">0.95</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">ties =</span> result<span class="sc">$</span>settings<span class="sc">$</span>ties</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>accumulation<span class="sc">$</span>thresholds</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt;   threshold k achieved_cumulative_IPR boundary_IPR  status message</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; 1      0.60 3               0.7369612    0.7916667 defined        </span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt; 2      0.75 4               0.9399359    0.7296605 defined        </span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co">#&gt; 3      0.95 5               1.0000000    0.2159205 defined</span></span></code></pre></div>
+<p>Equal scores retain their input order. When total IPR is zero, the
+curve is retained, proportions and threshold sizes are <code>NA</code>,
+and the status is <code>zero_total</code>.</p>
+</div>
+</div>
+<div id="associations-between-ipr-components" class="section level1">
+<h1>Associations between IPR components</h1>
+<p><code>component_correlations()</code> calculates Spearman
+correlations between the four standardized components across plants.</p>
+<p>The main workflow stores the correlation matrix and a table of
+component pairs:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>associations <span class="ot">&lt;-</span> result<span class="sc">$</span>diagnostics<span class="sc">$</span>component_correlations</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>associations<span class="sc">$</span>correlation_matrix</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt;                abundance specialization connectivity frequency</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt; abundance      1.0000000      0.6179144    0.8528029 0.9847319</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; specialization 0.6179144      1.0000000    0.8280787 0.5976143</span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; connectivity   0.8528029      0.8280787    1.0000000 0.8660254</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt; frequency      0.9847319      0.5976143    0.8660254 1.0000000</span></span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>associations<span class="sc">$</span>pairwise</span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="co">#&gt;      component_1    component_2  spearman  status</span></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="co">#&gt; 1      abundance specialization 0.6179144 defined</span></span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a><span class="co">#&gt; 2      abundance   connectivity 0.8528029 defined</span></span>
+<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a><span class="co">#&gt; 3      abundance      frequency 0.9847319 defined</span></span>
+<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a><span class="co">#&gt; 4 specialization   connectivity 0.8280787 defined</span></span>
+<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a><span class="co">#&gt; 5 specialization      frequency 0.5976143 defined</span></span>
+<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a><span class="co">#&gt; 6   connectivity      frequency 0.8660254 defined</span></span></code></pre></div>
+<p>Positive correlations indicate similar ordering of plants by the
+components. Correlated components can reinforce the same pattern in the
+data, even when their nominal weights are equal.</p>
+<p>The diagnostic also identifies constant components:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>associations<span class="sc">$</span>constant_components</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>associations<span class="sc">$</span>n_plants</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span></code></pre></div>
+<p>Correlations involving a constant component are undefined and
+returned as <code>NA</code>, including its diagonal entry. At least two
+plants and variation in both components are needed to calculate a
+correlation.</p>
+<p>This diagnostic does not remove components, change weights or apply
+an automatic correlation cutoff.</p>
+<p>It can also be run separately:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>associations <span class="ot">&lt;-</span> <span class="fu">component_correlations</span>(result<span class="sc">$</span>prioritization)</span></code></pre></div>
+</div>
+<div id="component-omission" class="section level1">
+<h1>Component omission</h1>
+<p><code>component_omission()</code> examines changes after removing
+each component in turn. The remaining weights are rescaled to sum to
+one.</p>
+<p>The reference scenario uses the weights supplied to
+<code>restaurabee()</code>:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>omission <span class="ot">&lt;-</span> result<span class="sc">$</span>diagnostics<span class="sc">$</span>component_omission</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>omission<span class="sc">$</span>scenario_weights</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt;                        abundance specialization connectivity frequency</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; reference              0.2500000      0.2500000    0.2500000 0.2500000</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt; without_abundance      0.0000000      0.3333333    0.3333333 0.3333333</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt; without_specialization 0.3333333      0.0000000    0.3333333 0.3333333</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt; without_connectivity   0.3333333      0.3333333    0.0000000 0.3333333</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt; without_frequency      0.3333333      0.3333333    0.3333333 0.0000000</span></span></code></pre></div>
+<p>A compact comparison can be displayed with:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>omission<span class="sc">$</span>summary[, <span class="fu">c</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="st">&quot;scenario&quot;</span>,</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="st">&quot;spearman_vs_reference&quot;</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="st">&quot;kendall_vs_reference&quot;</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  <span class="st">&quot;mean_absolute_rank_change&quot;</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>  <span class="st">&quot;n_selected&quot;</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>  <span class="st">&quot;jaccard&quot;</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>  <span class="st">&quot;status&quot;</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>)]</span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a><span class="co">#&gt;                 scenario spearman_vs_reference kendall_vs_reference</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a><span class="co">#&gt; 1              reference             1.0000000            1.0000000</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a><span class="co">#&gt; 2      without_abundance             1.0000000            1.0000000</span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a><span class="co">#&gt; 3 without_specialization             0.9710083            0.9309493</span></span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="co">#&gt; 4   without_connectivity             1.0000000            1.0000000</span></span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a><span class="co">#&gt; 5      without_frequency             0.9428571            0.8666667</span></span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a><span class="co">#&gt;   mean_absolute_rank_change n_selected jaccard  status</span></span>
+<span id="cb23-17"><a href="#cb23-17" tabindex="-1"></a><span class="co">#&gt; 1                 0.0000000          4       1 defined</span></span>
+<span id="cb23-18"><a href="#cb23-18" tabindex="-1"></a><span class="co">#&gt; 2                 0.0000000          4       1 defined</span></span>
+<span id="cb23-19"><a href="#cb23-19" tabindex="-1"></a><span class="co">#&gt; 3                 0.3333333          4       1 defined</span></span>
+<span id="cb23-20"><a href="#cb23-20" tabindex="-1"></a><span class="co">#&gt; 4                 0.0000000          4       1 defined</span></span>
+<span id="cb23-21"><a href="#cb23-21" tabindex="-1"></a><span class="co">#&gt; 5                 0.3333333          4       1 defined</span></span></code></pre></div>
+<p>The full summary also reports maximum rank changes, the number of
+shared plants, and plants added to or removed from the cumulative
+set:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>omission<span class="sc">$</span>summary</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co">#&gt;                 scenario spearman_vs_reference kendall_vs_reference</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="co">#&gt; 1              reference             1.0000000            1.0000000</span></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a><span class="co">#&gt; 2      without_abundance             1.0000000            1.0000000</span></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="co">#&gt; 3 without_specialization             0.9710083            0.9309493</span></span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt; 4   without_connectivity             1.0000000            1.0000000</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="co">#&gt; 5      without_frequency             0.9428571            0.8666667</span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt;   mean_absolute_rank_change max_absolute_rank_change selection_defined</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co">#&gt; 1                 0.0000000                      0.0              TRUE</span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="co">#&gt; 2                 0.0000000                      0.0              TRUE</span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; 3                 0.3333333                      0.5              TRUE</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt; 4                 0.0000000                      0.0              TRUE</span></span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a><span class="co">#&gt; 5                 0.3333333                      1.0              TRUE</span></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a><span class="co">#&gt;   n_selected n_shared jaccard added removed  status message</span></span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a><span class="co">#&gt; 1          4        4       1               defined        </span></span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a><span class="co">#&gt; 2          4        4       1               defined        </span></span>
+<span id="cb24-17"><a href="#cb24-17" tabindex="-1"></a><span class="co">#&gt; 3          4        4       1               defined        </span></span>
+<span id="cb24-18"><a href="#cb24-18" tabindex="-1"></a><span class="co">#&gt; 4          4        4       1               defined        </span></span>
+<span id="cb24-19"><a href="#cb24-19" tabindex="-1"></a><span class="co">#&gt; 5          4        4       1               defined</span></span></code></pre></div>
+<p>Spearman and Kendall correlations compare rankings with the
+reference. Rank changes describe shifts in position. Jaccard similarity
+compares the retained sets as the number of shared plants divided by the
+number in their union.</p>
+<p>Omission combines removal of one contribution with redistribution of
+the remaining weights. It does not isolate the removed component while
+holding all other weights fixed.</p>
+<p>High rank correlations do not guarantee identical sets at a
+cumulative threshold. Conversely, the same retained set can occur
+despite changes in ranking.</p>
+<p>If removing a component leaves no positive weight, the scenario is
+reported as <code>no_remaining_weight</code>. A zero total score is
+reported as <code>zero_total</code>. Inspect status and message columns
+before interpreting undefined results.</p>
+<p>For a separate analysis, supply the intended settings explicitly:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>omission <span class="ot">&lt;-</span> <span class="fu">component_omission</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  result<span class="sc">$</span>prioritization,</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">weights =</span> result<span class="sc">$</span>settings<span class="sc">$</span>weights,</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  <span class="at">threshold =</span> result<span class="sc">$</span>settings<span class="sc">$</span>threshold,</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>  <span class="at">ties =</span> result<span class="sc">$</span>settings<span class="sc">$</span>ties,</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>  <span class="at">tie_break =</span> <span class="st">&quot;input&quot;</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>)</span></code></pre></div>
+<p>The main workflow uses input order to resolve equal scores when a
+boundary tie must be broken.</p>
+</div>
+<div id="sensitivity-to-alternative-weights" class="section level1">
+<h1>Sensitivity to alternative weights</h1>
+<p>Sensitivity analysis compares rankings under the supplied baseline
+weights and four alternatives that emphasize one component at a
+time:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>result<span class="sc">$</span>sensitivity<span class="sc">$</span>scenario_weights</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="co">#&gt;                abundance specialization connectivity frequency</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="co">#&gt; equal               0.25           0.25         0.25      0.25</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt; abundance           0.40           0.20         0.20      0.20</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt; specialization      0.20           0.40         0.20      0.20</span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a><span class="co">#&gt; connectivity        0.20           0.20         0.40      0.20</span></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co">#&gt; frequency           0.20           0.20         0.20      0.40</span></span></code></pre></div>
+<p>Each alternative increases the focal weight by 0.15, up to a maximum
+of one, and reduces the other weights proportionally. When baseline
+weights are equal, the alternatives assign 0.40 to one component and
+0.20 to the others.</p>
+<p>For custom weights, inspect the scenarios actually used:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>custom_result<span class="sc">$</span>sensitivity<span class="sc">$</span>scenario_weights</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="co">#&gt;                abundance specialization connectivity frequency</span></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a><span class="co">#&gt; base              0.2000          0.400       0.2000    0.2000</span></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co">#&gt; abundance         0.3500          0.325       0.1625    0.1625</span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="co">#&gt; specialization    0.1500          0.550       0.1500    0.1500</span></span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="co">#&gt; connectivity      0.1625          0.325       0.3500    0.1625</span></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a><span class="co">#&gt; frequency         0.1625          0.325       0.1625    0.3500</span></span></code></pre></div>
+<p>Rankings are compared using Spearman correlations:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>result<span class="sc">$</span>sensitivity<span class="sc">$</span>correlation_matrix</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="co">#&gt;                     rank_equal rank_abundance rank_specialization</span></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="co">#&gt; rank_equal                   1              1                   1</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a><span class="co">#&gt; rank_abundance               1              1                   1</span></span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a><span class="co">#&gt; rank_specialization          1              1                   1</span></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="co">#&gt; rank_connectivity            1              1                   1</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt; rank_frequency               1              1                   1</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt;                     rank_connectivity rank_frequency</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt; rank_equal                          1              1</span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt; rank_abundance                      1              1</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="co">#&gt; rank_specialization                 1              1</span></span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a><span class="co">#&gt; rank_connectivity                   1              1</span></span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a><span class="co">#&gt; rank_frequency                      1              1</span></span></code></pre></div>
+<p>High correlations indicate similar rankings under the tested weights.
+They do not guarantee identical selections at a cumulative
+threshold.</p>
+<p>A scenario with constant ranks has undefined correlations, returned
+as <code>NA</code> with a warning. This analysis evaluates changes in
+weights, rather than sampling uncertainty.</p>
+<p>Component omission and alternative weighting scenarios answer related
+but different questions: the former removes a component, whereas the
+latter increases its contribution.</p>
+</div>
+<div id="skipping-ranking-diagnostics" class="section level1">
+<h1>Skipping ranking diagnostics</h1>
+<p>Cumulative IPR, component correlations and component omission are
+calculated by default. They can be skipped:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>result_without_diagnostics <span class="ot">&lt;-</span> <span class="fu">restaurabee</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>  <span class="at">diagnostics =</span> <span class="cn">FALSE</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>)</span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="fu">is.null</span>(result_without_diagnostics<span class="sc">$</span>diagnostics)</span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>Disabling these diagnostics does not change IIP, d’, IPR, the
+cumulative set, sensitivity analysis or network metrics.</p>
+<p>The individual diagnostic functions remain available for separate
+use. Bee coverage and bootstrap analyses are always called
+separately.</p>
+</div>
+<div id="network-level-metrics" class="section level1">
+<h1>Network-level metrics</h1>
+<p>The default network descriptors are connectance, H2, weighted NODF,
+linkage density and web asymmetry:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>result<span class="sc">$</span>network_metrics</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="co">#&gt;     connectance   web asymmetry   weighted NODF linkage density              H2 </span></span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="co">#&gt;      0.53333333     -0.09090909     14.00000000      2.84078056      0.29005409</span></span></code></pre></div>
+<p>Request a different subset using <code>network_indices</code>:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>network_result <span class="ot">&lt;-</span> <span class="fu">restaurabee</span>(</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>  <span class="at">network_indices =</span> <span class="fu">c</span>(<span class="st">&quot;connectance&quot;</span>, <span class="st">&quot;H2&quot;</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>)</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a></span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a>network_result<span class="sc">$</span>network_metrics</span>
+<span id="cb31-7"><a href="#cb31-7" tabindex="-1"></a><span class="co">#&gt; connectance          H2 </span></span>
+<span id="cb31-8"><a href="#cb31-8" tabindex="-1"></a><span class="co">#&gt;   0.5333333   0.2900541</span></span></code></pre></div>
+<p>Use <code>network_indices = NULL</code> to skip this step. Additional
+indices supported by <code>bipartite::networklevel()</code> can also be
+requested:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>broader_result <span class="ot">&lt;-</span> <span class="fu">restaurabee</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>  <span class="at">network_indices =</span> <span class="st">&quot;ALLBUTDD&quot;</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>)</span></code></pre></div>
+<p>Some additional indices use random calculations. Supplying a seed
+allows reproduction in the same software environment and restores the
+previous random-number state afterwards.</p>
+<p>Requested descriptors are stored in <code>network_metrics</code>,
+including those not displayed by <code>print()</code> or
+<code>summary()</code>. Changing network indices does not change plant
+prioritization.</p>
+<p>Some descriptors may be undefined or unstable for small, sparse or
+disconnected networks. Examine warnings and values in relation to
+network size, sampling effort and data structure.</p>
+</div>
+<div id="bee-coverage-of-a-plant-set" class="section level1">
+<h1>Bee coverage of a plant set</h1>
+<p><code>pollinator_coverage()</code> calculates the proportion of
+recorded bee species that interact with at least one plant in the
+supplied set:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(result<span class="sc">$</span>selected_species)) {</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>  coverage <span class="ot">&lt;-</span> <span class="fu">pollinator_coverage</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>    <span class="at">plant_species =</span> result<span class="sc">$</span>selected_species<span class="sc">$</span>plant_species,</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>    <span class="at">interaction_matrix =</span> result<span class="sc">$</span>interaction_matrix</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a>  )</span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a>  coverage</span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a>}</span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a><span class="co">#&gt; $coverage</span></span>
+<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a><span class="co">#&gt; $n_plants</span></span>
+<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a><span class="co">#&gt; [1] 4</span></span>
+<span id="cb33-14"><a href="#cb33-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-15"><a href="#cb33-15" tabindex="-1"></a><span class="co">#&gt; $n_bees_total</span></span>
+<span id="cb33-16"><a href="#cb33-16" tabindex="-1"></a><span class="co">#&gt; [1] 5</span></span>
+<span id="cb33-17"><a href="#cb33-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-18"><a href="#cb33-18" tabindex="-1"></a><span class="co">#&gt; $n_bees_covered</span></span>
+<span id="cb33-19"><a href="#cb33-19" tabindex="-1"></a><span class="co">#&gt; [1] 5</span></span>
+<span id="cb33-20"><a href="#cb33-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-21"><a href="#cb33-21" tabindex="-1"></a><span class="co">#&gt; $covered</span></span>
+<span id="cb33-22"><a href="#cb33-22" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Bee_1&quot; &quot;Bee_2&quot; &quot;Bee_3&quot; &quot;Bee_4&quot; &quot;Bee_5&quot;</span></span>
+<span id="cb33-23"><a href="#cb33-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-24"><a href="#cb33-24" tabindex="-1"></a><span class="co">#&gt; $not_covered</span></span>
+<span id="cb33-25"><a href="#cb33-25" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div>
+<p>The output reports:</p>
+<ul>
+<li><code>coverage</code>: proportion of recorded bee species
+represented;</li>
+<li><code>n_plants</code>: number of distinct plants in the supplied
+set;</li>
+<li><code>n_bees_total</code>: number of bee species recorded in the
+matrix;</li>
+<li><code>n_bees_covered</code>: number represented by the supplied
+plants;</li>
+<li><code>covered</code>: identifiers of represented bees;</li>
+<li><code>not_covered</code>: identifiers of the remaining recorded
+bees.</li>
+</ul>
+<p>A bee is counted once regardless of its number of interactions or
+plant partners in the set. Columns containing only zeros are excluded
+from the total. An empty plant selection has zero coverage.</p>
+<p>An IPR threshold of 80% does not imply 80% bee coverage. These
+quantities describe different aspects of the plant set.</p>
+<p>Coverage is restricted to recorded partners. It does not estimate
+sampling completeness, pollination effectiveness or the persistence of
+bee populations after restoration.</p>
+</div>
+<div id="bootstrap-selection-stability" class="section level1">
+<h1>Bootstrap selection stability</h1>
+<p><code>bootstrap_priority()</code> evaluates how prioritization
+changes when sampling units are resampled with replacement. It runs
+separately from <code>restaurabee()</code>.</p>
+<p>Each replicate draws the same number of resampling units as the
+original dataset. All records from a drawn unit remain together.
+Repeated draws receive new sampling-unit identifiers so that occurrence
+counts distinguish the copies.</p>
+<p>Each replicate recalculates IIP, d’, IPR and plant selection.</p>
+<div id="running-the-bootstrap" class="section level2">
+<h2>Running the bootstrap</h2>
+<p>The default is 1,000 replicates. This small example uses 50 to keep
+the vignette quick to build:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>bootstrap_result <span class="ot">&lt;-</span> <span class="fu">bootstrap_priority</span>(</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>  <span class="at">n_boot =</span> <span class="dv">50</span>,</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>  <span class="at">weights =</span> result<span class="sc">$</span>settings<span class="sc">$</span>weights,</span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a>  <span class="at">threshold =</span> result<span class="sc">$</span>settings<span class="sc">$</span>threshold,</span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a>  <span class="at">ties =</span> result<span class="sc">$</span>settings<span class="sc">$</span>ties,</span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a>)</span></code></pre></div>
+<p>For an analysis, increase the number of replicates and check whether
+the summaries are sufficiently stable for the intended
+interpretation.</p>
+</div>
+<div id="choosing-the-resampling-unit" class="section level2">
+<h2>Choosing the resampling unit</h2>
+<p>By default, <code>resample_unit = &quot;sample_unit&quot;</code>. This is
+appropriate when those units can be treated as independent for the
+analysis.</p>
+<p>If the same location is visited repeatedly, observations from that
+location can be kept together using a separate grouping column. For
+example:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="co"># site_unit identifies the same physical subplot across visits.</span></span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>interaction_data<span class="sc">$</span>site_unit <span class="ot">&lt;-</span> <span class="fu">paste</span>(</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  interaction_data<span class="sc">$</span>site,</span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>  interaction_data<span class="sc">$</span>plot,</span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>  interaction_data<span class="sc">$</span>subplot,</span>
+<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">&quot;_&quot;</span></span>
+<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a>)</span>
+<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a></span>
+<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a>grouped_bootstrap <span class="ot">&lt;-</span> <span class="fu">bootstrap_priority</span>(</span>
+<span id="cb35-10"><a href="#cb35-10" tabindex="-1"></a>  interaction_data,</span>
+<span id="cb35-11"><a href="#cb35-11" tabindex="-1"></a>  <span class="at">resample_unit =</span> <span class="st">&quot;site_unit&quot;</span>,</span>
+<span id="cb35-12"><a href="#cb35-12" tabindex="-1"></a>  <span class="at">n_boot =</span> <span class="dv">1000</span>,</span>
+<span id="cb35-13"><a href="#cb35-13" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
+<span id="cb35-14"><a href="#cb35-14" tabindex="-1"></a>)</span></code></pre></div>
+<p>Each <code>sample_unit</code> must belong to only one resampling
+group. When visits are treated as sampling units, their identifiers
+should distinguish visits, while <code>site_unit</code> identifies the
+physical location.</p>
+<p>Grouping preserves observations from the same location. It does not
+automatically account for every source of spatial or temporal
+dependence. The grouping should follow the study design.</p>
+</div>
+<div id="inspecting-the-diagnostics" class="section level2">
+<h2>Inspecting the diagnostics</h2>
+<p>Always inspect the diagnostics before interpreting the summaries:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>bootstrap_result<span class="sc">$</span>diagnostics</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a><span class="co">#&gt; $n_requested</span></span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a><span class="co">#&gt; [1] 50</span></span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="co">#&gt; $n_successful</span></span>
+<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a><span class="co">#&gt; [1] 50</span></span>
+<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a><span class="co">#&gt; $n_failed</span></span>
+<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb36-11"><a href="#cb36-11" tabindex="-1"></a><span class="co">#&gt; $n_metrics_available</span></span>
+<span id="cb36-12"><a href="#cb36-12" tabindex="-1"></a><span class="co">#&gt; [1] 50</span></span>
+<span id="cb36-13"><a href="#cb36-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb36-14"><a href="#cb36-14" tabindex="-1"></a><span class="co">#&gt; $n_calculation_failed</span></span>
+<span id="cb36-15"><a href="#cb36-15" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb36-16"><a href="#cb36-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb36-17"><a href="#cb36-17" tabindex="-1"></a><span class="co">#&gt; $n_selection_undefined</span></span>
+<span id="cb36-18"><a href="#cb36-18" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb36-19"><a href="#cb36-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb36-20"><a href="#cb36-20" tabindex="-1"></a><span class="co">#&gt; $failures</span></span>
+<span id="cb36-21"><a href="#cb36-21" tabindex="-1"></a><span class="co">#&gt; [1] replicate type      message  </span></span>
+<span id="cb36-22"><a href="#cb36-22" tabindex="-1"></a><span class="co">#&gt; &lt;0 linhas&gt; (ou row.names de comprimento 0)</span></span></code></pre></div>
+<p>The counts distinguish:</p>
+<ul>
+<li><code>n_requested</code>: number of requested replicates;</li>
+<li><code>n_successful</code>: replicates with defined selection;</li>
+<li><code>n_failed</code>: replicates excluded from selection
+summaries;</li>
+<li><code>n_metrics_available</code>: replicates with completed metric
+calculations;</li>
+<li><code>n_calculation_failed</code>: replicates with calculation
+errors;</li>
+<li><code>n_selection_undefined</code>: replicates with total IPR
+zero.</li>
+</ul>
+<p>The <code>failures</code> table identifies excluded replicates and
+explains the reason.</p>
+<p>When total IPR is zero, proportional contributions cannot be
+calculated. Scores and ranks remain in <code>replicates</code>, but
+selection is recorded as <code>NA</code>. These replicates are excluded
+from the plant summaries and set-size statistics.</p>
+<p>If no replicate allows selection, plant summary frequencies and
+intervals are <code>NA</code>. If all metric calculations fail, the
+function stops.</p>
+</div>
+<div id="reading-the-plant-summaries" class="section level2">
+<h2>Reading the plant summaries</h2>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>bootstrap_result<span class="sc">$</span>summary</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a><span class="co">#&gt;   plant_species n_present presence_frequency n_selected selection_frequency</span></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a><span class="co">#&gt; 1       Plant_A        50               1.00         38                0.76</span></span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a><span class="co">#&gt; 2       Plant_B        44               0.88         20                0.40</span></span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a><span class="co">#&gt; 3       Plant_C        50               1.00         44                0.88</span></span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a><span class="co">#&gt; 4       Plant_D        47               0.94         35                0.70</span></span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a><span class="co">#&gt; 5       Plant_E        47               0.94         37                0.74</span></span>
+<span id="cb37-8"><a href="#cb37-8" tabindex="-1"></a><span class="co">#&gt; 6       Plant_F        47               0.94          8                0.16</span></span>
+<span id="cb37-9"><a href="#cb37-9" tabindex="-1"></a><span class="co">#&gt;   selection_given_presence  IPR_mean  IPR_lower IPR_upper rank_median</span></span>
+<span id="cb37-10"><a href="#cb37-10" tabindex="-1"></a><span class="co">#&gt; 1                0.7600000 0.5199094 0.00000000 0.9264680           3</span></span>
+<span id="cb37-11"><a href="#cb37-11" tabindex="-1"></a><span class="co">#&gt; 2                0.4545455 0.3118208 0.03189017 0.7388393           4</span></span>
+<span id="cb37-12"><a href="#cb37-12" tabindex="-1"></a><span class="co">#&gt; 3                0.8800000 0.6043882 0.16297128 0.8928343           2</span></span>
+<span id="cb37-13"><a href="#cb37-13" tabindex="-1"></a><span class="co">#&gt; 4                0.7446809 0.5545145 0.07413818 0.9831250           3</span></span>
+<span id="cb37-14"><a href="#cb37-14" tabindex="-1"></a><span class="co">#&gt; 5                0.7872340 0.5636751 0.01186499 0.9925000           3</span></span>
+<span id="cb37-15"><a href="#cb37-15" tabindex="-1"></a><span class="co">#&gt; 6                0.1702128 0.1772364 0.00000000 0.6261374           5</span></span>
+<span id="cb37-16"><a href="#cb37-16" tabindex="-1"></a><span class="co">#&gt;   rank_lower rank_upper</span></span>
+<span id="cb37-17"><a href="#cb37-17" tabindex="-1"></a><span class="co">#&gt; 1          1     6.0000</span></span>
+<span id="cb37-18"><a href="#cb37-18" tabindex="-1"></a><span class="co">#&gt; 2          2     6.0000</span></span>
+<span id="cb37-19"><a href="#cb37-19" tabindex="-1"></a><span class="co">#&gt; 3          1     5.3875</span></span>
+<span id="cb37-20"><a href="#cb37-20" tabindex="-1"></a><span class="co">#&gt; 4          1     5.8500</span></span>
+<span id="cb37-21"><a href="#cb37-21" tabindex="-1"></a><span class="co">#&gt; 5          1     6.0000</span></span>
+<span id="cb37-22"><a href="#cb37-22" tabindex="-1"></a><span class="co">#&gt; 6          3     6.0000</span></span></code></pre></div>
+<p>For each plant:</p>
+<ul>
+<li><code>n_present</code> counts its presence in replicates with
+defined selection;</li>
+<li><code>presence_frequency</code> divides this count by the number of
+replicates with defined selection;</li>
+<li><code>n_selected</code> counts how often it was selected;</li>
+<li><code>selection_frequency</code> divides this count by the number of
+replicates with defined selection;</li>
+<li><code>selection_given_presence</code> divides the selection count by
+<code>n_present</code>;</li>
+<li><code>IPR_mean</code>, <code>IPR_lower</code> and
+<code>IPR_upper</code> summarize IPR values;</li>
+<li><code>rank_median</code>, <code>rank_lower</code> and
+<code>rank_upper</code> summarize rank positions.</li>
+</ul>
+<p>A plant absent from a replicate with defined selection counts as not
+selected. It receives no artificial IPR or rank value for that
+replicate.</p>
+<p>IPR and rank summaries use only replicates with defined selection in
+which the plant was present. Equal scores receive average ranks.</p>
+<p>The default intervals span the 2.5th and 97.5th percentiles of those
+values. They describe the bootstrap distributions and are not calibrated
+confidence intervals for true priorities. Rank interval limits can be
+fractional because quantiles are interpolated.</p>
+<p>High selection frequency indicates that a plant was often selected
+under the specified resampling procedure and settings. It is not a
+probability of restoration success.</p>
+</div>
+<div id="number-of-retained-plants" class="section level2">
+<h2>Number of retained plants</h2>
+<p>The number of plants needed to reach the threshold can change among
+replicates. The <code>set_size</code> output summarizes this variation
+without performing additional resampling:</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a>bootstrap_result<span class="sc">$</span>set_size<span class="sc">$</span>summary</span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a><span class="co">#&gt;   n_requested n_defined n_excluded k_mean      k_sd k_median k_min k_lower</span></span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a><span class="co">#&gt; 1          50        50          0   3.64 0.5252793        4     3       3</span></span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a><span class="co">#&gt;   k_upper k_max</span></span>
+<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a><span class="co">#&gt; 1       4     5</span></span>
+<span id="cb38-6"><a href="#cb38-6" tabindex="-1"></a>bootstrap_result<span class="sc">$</span>set_size<span class="sc">$</span>frequencies</span>
+<span id="cb38-7"><a href="#cb38-7" tabindex="-1"></a><span class="co">#&gt;   k n_replicates frequency</span></span>
+<span id="cb38-8"><a href="#cb38-8" tabindex="-1"></a><span class="co">#&gt; 1 3           19      0.38</span></span>
+<span id="cb38-9"><a href="#cb38-9" tabindex="-1"></a><span class="co">#&gt; 2 4           30      0.60</span></span>
+<span id="cb38-10"><a href="#cb38-10" tabindex="-1"></a><span class="co">#&gt; 3 5            1      0.02</span></span></code></pre></div>
+<p>The summary reports:</p>
+<ul>
+<li><code>n_requested</code>: number of requested replicates;</li>
+<li><code>n_defined</code>: replicates with a defined cumulative
+set;</li>
+<li><code>n_excluded</code>: replicates excluded from the size
+statistics;</li>
+<li><code>k_mean</code> and <code>k_sd</code>: mean and standard
+deviation of set size;</li>
+<li><code>k_median</code>: median set size;</li>
+<li><code>k_min</code> and <code>k_max</code>: smallest and largest set
+sizes;</li>
+<li><code>k_lower</code> and <code>k_upper</code>: percentile limits
+determined by <code>conf</code>.</li>
+</ul>
+<p>The frequency table reports each observed set size, its count and its
+frequency among replicates with defined selection.</p>
+<p>Calculation failures and undefined selections are excluded from these
+statistics. They are counted in <code>n_excluded</code> and documented
+in the bootstrap diagnostics. If no set size is defined, the size
+statistics are <code>NA</code>. The standard deviation is also
+<code>NA</code> when fewer than two sizes are available.</p>
+<p>Percentile limits describe the resampled distribution of set size.
+They are not a recommended minimum or maximum number of plants for
+restoration.</p>
+</div>
+<div id="bootstrap-limitations" class="section level2">
+<h2>Bootstrap limitations</h2>
+<p>Results depend on the choice of resampling unit and on the units
+represented in the input.</p>
+<p>If sampled units without interactions were not recorded, the
+bootstrap is restricted to units present in the interaction table. It
+cannot recover missing units or correct differences in observation
+effort.</p>
+<p>Excluding replicates can affect the summaries. Frequent calculation
+errors or undefined selections should be investigated and reported.</p>
+</div>
+</div>
+<div id="interpretation-and-limitations" class="section level1">
+<h1>Interpretation and limitations</h1>
+<p>The results describe the interaction dataset supplied by the user.
+They depend on:</p>
+<ul>
+<li>sampling effort;</li>
+<li>taxonomic resolution;</li>
+<li>spatial and temporal coverage;</li>
+<li>consistency of sampling-unit identifiers;</li>
+<li>accuracy of taxonomic names;</li>
+<li>representation of rare interactions.</li>
+</ul>
+<p>The functions answer different questions:</p>
+<ul>
+<li>IPR ranks plants using the chosen components and weights.</li>
+<li>Cumulative IPR describes how scores are distributed among
+plants.</li>
+<li>Component correlations describe associations between
+components.</li>
+<li>Component omission examines changes after removing and
+redistributing weights.</li>
+<li>Sensitivity analysis compares rankings under alternative
+weights.</li>
+<li>Coverage describes the recorded bee partners represented by a plant
+set.</li>
+<li>Bootstrap analysis describes variation under resampling of the
+chosen units, including variation in the number of retained plants.</li>
+</ul>
+<p>Correlated components can reinforce a shared pattern in the data.
+Changing weights or omitting components helps examine this dependence,
+but does not establish which weighting scheme is ecologically best.</p>
+<p>A stable ranking does not demonstrate restoration effectiveness.
+Likewise, complete recorded bee coverage does not establish that a plant
+set supplies all resources required by those bees.</p>
+<p>The package supports restoration decisions. It does not replace
+ecological knowledge, field validation, assessments of restoration
+feasibility or additional criteria not represented in the interaction
+network.</p>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<p>Blüthgen, N., Menzel, F., &amp; Blüthgen, N. (2006). Measuring
+specialization in species interaction networks. <em>BMC Ecology</em>, 6,
+9.</p>
+<p>Dormann, C. F., Gruber, B., &amp; Fründ, J. (2008). Introducing the
+bipartite package: analysing ecological networks. <em>R News</em>, 8(2),
+8–11.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
